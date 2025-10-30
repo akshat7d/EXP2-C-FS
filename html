@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive SVG Drawing Tool</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6f7;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    .canvas-container {
+      display: inline-block;
+      border: 2px solid #333;
+      border-radius: 8px;
+      background: white;
+      margin-top: 20px;
+    }
+
+    svg {
+      cursor: crosshair;
+      background: #fafafa;
+      border-radius: 8px;
+    }
+
+    .controls {
+      margin-bottom: 15px;
+    }
+
+    select {
+      font-size: 1rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Interactive SVG Drawing Tool</h1>
+
+  <div class="controls">
+    <label for="shapeSelect">Shape:</label>
+    <select id="shapeSelect">
+      <option value="rect">Rectangle</option>
+      <option value="line">Line</option>
+    </select>
+  </div>
+
+  <div class="canvas-container">
+    <svg id="drawingArea" width="600" height="400"></svg>
+  </div>
+
+  <script>
+    const svg = document.getElementById('drawingArea');
+    const shapeSelect = document.getElementById('shapeSelect');
+
+    let drawing = false;
+    let currentShape = null;
+    let startX = 0;
+    let startY = 0;
+
+    svg.addEventListener('mousedown', (e) => {
+      drawing = true;
+      startX = e.offsetX;
+      startY = e.offsetY;
+
+      const shapeType = shapeSelect.value;
+
+      if (shapeType === 'rect') {
+        currentShape = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        currentShape.setAttribute('x', startX);
+        currentShape.setAttribute('y', startY);
+        currentShape.setAttribute('width', 0);
+        currentShape.setAttribute('height', 0);
+        currentShape.setAttribute('fill', 'rgba(0, 123, 255, 0.3)');
+        currentShape.setAttribute('stroke', '#007bff');
+        currentShape.setAttribute('stroke-width', 2);
+      } else if (shapeType === 'line') {
+        currentShape = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        currentShape.setAttribute('x1', startX);
+        currentShape.setAttribute('y1', startY);
+        currentShape.setAttribute('x2', startX);
+        currentShape.setAttribute('y2', startY);
+        currentShape.setAttribute('stroke', '#28a745');
+        currentShape.setAttribute('stroke-width', 2);
+      }
+
+      svg.appendChild(currentShape);
+    });
+
+    svg.addEventListener('mousemove', (e) => {
+      if (!drawing || !currentShape) return;
+
+      const currentX = e.offsetX;
+      const currentY = e.offsetY;
+
+      if (currentShape.tagName === 'rect') {
+        const width = currentX - startX;
+        const height = currentY - startY;
+
+        currentShape.setAttribute('width', Math.abs(width));
+        currentShape.setAttribute('height', Math.abs(height));
+        currentShape.setAttribute('x', width < 0 ? currentX : startX);
+        currentShape.setAttribute('y', height < 0 ? currentY : startY);
+      } else if (currentShape.tagName === 'line') {
+        currentShape.setAttribute('x2', currentX);
+        currentShape.setAttribute('y2', currentY);
+      }
+    });
+
+    svg.addEventListener('mouseup', () => {
+      drawing = false;
+      currentShape = null;
+    });
+
+    svg.addEventListener('mouseleave', () => {
+      drawing = false;
+      currentShape = null;
+    });
+  </script>
+</body>
+</html>
